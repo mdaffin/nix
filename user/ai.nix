@@ -47,22 +47,21 @@ let
   opencodeConfig = pkgs.writeText "opencode.json" (
     builtins.toJSON {
       "$schema" = "https://opencode.ai/config.json";
-      model = "ollama/${cfg.model}";
+      model = "ollama/gpt-oss:20b";
+      # model = "ollama/qwen3.8:27b";
       provider.ollama = {
         npm = "@ai-sdk/openai-compatible";
         name = "Ollama (local)";
         options.baseURL = "${ollamaUrl}/v1";
-        models.${cfg.model} = {
-          name = cfg.model;
-          # Cap the model's reported context width at the Ollama limit (OLLAMA_CONTEXT_LENGTH = 128000).
-          # Without this, OpenCode reads Ollama's native 262144 and computes its context bar
-          # and compaction threshold against a 256k window — so at ~58k it says "22% full" and
-          # never compacts, while you're actually ~90% into the real 64k and about to hit the
-          # "too long" wall. `limit.output` is required by the schema; setting it to the same
-          # value is a no-op for responses (output can never exceed the context window) and
-          # just keeps the two caps consistent.
+        models."qwen3.8:27b" = {
+          name = "qwen3.8:27b";
           limit.context = 128000;
-          limit.output = 128000;
+          limit.output = 8000;
+        };
+        models."gpt-oss:20b" = {
+          name = "gpt-oss:20b";
+          limit.context = 128000;
+          limit.output = 8000;
         };
       };
     }
@@ -264,11 +263,6 @@ in
       ];
       default = "opencode";
       description = "Which coding agent to install and wrap.";
-    };
-    model = lib.mkOption {
-      type = lib.types.str;
-      default = "ornith-1.5:35b";
-      description = "Ollama model tag the agent should use. It must be pulled separately with `ollama pull`.";
     };
   };
 
