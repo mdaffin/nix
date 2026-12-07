@@ -56,7 +56,7 @@ in
       # Total context is split across slots: 2 x 128k, matching the old Ollama
       # baseline. Only 10 of Qwen4's 40 layers store per-token KV (hybrid
       # Gated DeltaNet attention), so q8_0 keeps this around 3-5 GiB VRAM.
-      ctx-size = 262144;
+      ctx-size = 200000;
 
       # Single-user box: one agent at a time, occasionally main + subagent.
       # Two slots share the pool above: 128k tokens each.
