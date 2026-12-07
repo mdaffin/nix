@@ -15,6 +15,7 @@ let
     lesspipe
     file
     tree
+    nix
     nixfmt
     git
     gnugrep
