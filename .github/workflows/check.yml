@@ -31,10 +31,20 @@ jobs:
           purge-created: 0
           purge-last-accessed: P1DT12H
           purge-primary-key: never
-      - run: nix flake check
+      - name: Flake check
+        run: |
+          echo "::group::nix flake check"
+          nix flake check || { echo "::endgroup::"; exit 1; }
+          echo "::endgroup::"
       - run: nix fmt -- --ci
       - name: Evaluate hosts
         run: |
+          failed=0
           for host in niver eulfe lucal iso; do
-            nix build --dry-run ".#nixosConfigurations.$host.config.system.build.toplevel"
+            # Each host's dry-run output (every store path it would build)
+            # goes into its own collapsible log section.
+            echo "::group::Evaluate $host"
+            nix build --dry-run ".#nixosConfigurations.$host.config.system.build.toplevel" || failed=1
+            echo "::endgroup::"
           done
+          exit "$failed"
