@@ -81,76 +81,6 @@ let
   # visible; project-specific tools come from the project flake dev shell.
   basePath = lib.makeBinPath ([ pkgs.opencode ] ++ agentTools);
 
-  bwrapArgs = builtins.toJSON [
-    "--unshare-all"
-    "--share-net"
-    "--die-with-parent"
-    "--clearenv"
-    "--dev"
-    "/dev"
-    "--proc"
-    "/proc"
-    "--tmpfs"
-    "/tmp"
-    "--tmpfs"
-    "/run"
-    "--ro-bind"
-    "/nix/store"
-    "/nix/store"
-    "--symlink"
-    "${pkgs.bash}/bin/sh"
-    "/bin/sh"
-    "--symlink"
-    "${pkgs.coreutils}/bin/env"
-    "/usr/bin/env"
-    "--ro-bind-try"
-    "/etc/static"
-    "/etc/static"
-    "--ro-bind-try"
-    "/etc/passwd"
-    "/etc/passwd"
-    "--ro-bind-try"
-    "/etc/group"
-    "/etc/group"
-    "--ro-bind-try"
-    "/etc/resolv.conf"
-    "/etc/resolv.conf"
-    "--ro-bind-try"
-    "/etc/nsswitch.conf"
-    "/etc/nsswitch.conf"
-    "--ro-bind-try"
-    "/etc/hosts"
-    "/etc/hosts"
-    "--ro-bind-try"
-    "/etc/ssl/certs"
-    "/etc/ssl/certs"
-    "--ro-bind-try"
-    "/sys"
-    "/sys"
-    "--tmpfs"
-    sandboxHome
-    # opencode config, including agent-skills' ~/.config/opencode/skills.
-    "--ro-bind"
-    "${sandboxHome}/.config/opencode"
-    "${sandboxHome}/.config/opencode"
-    # opencode data (sessions, logs); persists across runs.
-    "--bind"
-    "${sandboxHome}/.local/share/opencode"
-    "${sandboxHome}/.local/share/opencode"
-    "--ro-bind"
-    "${gitConfig}"
-    "${sandboxHome}/.config/git/config"
-    "--ro-bind"
-    "${sandboxHome}/.config/git/ignore"
-    "${sandboxHome}/.config/git/ignore"
-    "--ro-bind"
-    "${sandboxHome}/.config/dprint"
-    "${sandboxHome}/.config/dprint"
-    "--setenv"
-    "HOME"
-    sandboxHome
-  ];
-
   # Wrap opencode in bubblewrap: fresh namespaces, throwaway home, the
   # project directory as the only writable path. opencode's own data
   # directory (~/.local/share/opencode) is bound through so sessions
@@ -169,7 +99,37 @@ let
       # The data bind below needs its source to exist on the host.
       mkdir ${sandboxHome}/.local/share/opencode
 
-      let bwrap_args = ${bwrapArgs}
+      let bwrap_args = [
+        "--unshare-all"
+        "--share-net"
+        "--die-with-parent"
+        "--clearenv"
+        "--dev" "/dev"
+        "--proc" "/proc"
+        "--tmpfs" "/tmp"
+        "--tmpfs" "/run"
+        "--ro-bind" "/nix/store" "/nix/store"
+        "--symlink" "${pkgs.bash}/bin/sh" "/bin/sh"
+        "--symlink" "${pkgs.coreutils}/bin/env" "/usr/bin/env"
+        "--ro-bind-try" "/etc/static" "/etc/static"
+        "--ro-bind-try" "/etc/passwd" "/etc/passwd"
+        "--ro-bind-try" "/etc/group" "/etc/group"
+        "--ro-bind-try" "/etc/resolv.conf" "/etc/resolv.conf"
+        "--ro-bind-try" "/etc/nsswitch.conf" "/etc/nsswitch.conf"
+        "--ro-bind-try" "/etc/hosts" "/etc/hosts"
+        "--ro-bind-try" "/etc/ssl/certs" "/etc/ssl/certs"
+        "--ro-bind-try" "/sys" "/sys"
+        # Throwaway home; only the binds below exist inside it.
+        "--tmpfs" "${sandboxHome}"
+        # opencode config, including skills installed by agent-skills.
+        "--ro-bind" "${sandboxHome}/.config/opencode" "${sandboxHome}/.config/opencode"
+        # opencode data (sessions, logs); persists across runs.
+        "--bind" "${sandboxHome}/.local/share/opencode" "${sandboxHome}/.local/share/opencode"
+        "--ro-bind" "${gitConfig}" "${sandboxHome}/.config/git/config"
+        "--ro-bind" "${sandboxHome}/.config/git/ignore" "${sandboxHome}/.config/git/ignore"
+        "--ro-bind" "${sandboxHome}/.config/dprint" "${sandboxHome}/.config/dprint"
+        "--setenv" "HOME" "${sandboxHome}"
+      ]
 
       # Pass terminal settings through; --clearenv drops everything else.
       let passthrough = ["TERM" "COLORTERM" "LANG" "LC_ALL" "TZ"]
