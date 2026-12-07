@@ -1,17 +1,74 @@
-{ pkgs, inputs, ... }: {
-  services.ollama = {
+{ pkgs, inputs, ... }:
+let
+  llamaPkgs = inputs.nixpkgs-llama.legacyPackages."${pkgs.system}";
+
+  # doCheck is a derivation attr (not a formal), so set via overrideAttrs;
+  # the tests fail in the Nix sandbox (ggml-org/llama.cpp#32293).
+  llama-cpp-rocm =
+    let
+      base = llamaPkgs.llama-cpp.override {
+        rocmSupport = true;
+        rocmPackages = llamaPkgs.rocmPackages;
+        rocmGpuTargets = [ "gfx1030" ];
+      };
+    in
+    base.overrideAttrs (old: {
+      doCheck = false;
+    });
+in
+{
+  services.llama-cpp = {
     enable = true;
-    package = pkgs.ollama-rocm;
+    package = llama-cpp-rocm;
+    settings = {
+      host = "127.0.0.1";
+      port = 11435;
 
-    # gfx1030 on the RX 6800; ROCm sometimes needs this to avoid CPU fallback.
-    # Safe even if natively detected — add/adjust after checking service logs.
-    rocmOverrideGfx = "10.3.0";
+      # Multi-part GGUF: the other shards are auto-discovered. Must live in
+      # the unit's StateDirectory (/var/lib/llama-cpp); the unit is sandboxed,
+      # so /home is unreachable.
+      model = "/var/lib/llama-cpp/models/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
 
-    environmentVariables = {
-      OLLAMA_KEEP_ALIVE = "6h";
-      OLLAMA_KV_CACHE_TYPE = "q8_0";
-      OLLAMA_FLASH_ATTENTION = "1";
-      OLLAMA_CONTEXT_LENGTH = "128000";
+      # Qwen4's 20.5GB n-gram table: keep in RAM, read from disk on demand.
+      override-tensor = "per_layer_token_embd=CPU";
+      load-mode = "mmap";
+      lazy-mode = "on";
+
+      # Routed experts of the first 24 layers in RAM; the remaining 16 run on
+      # GPU. 16 OOMs at load alongside the 256k KV pool; 24 is the lowest
+      # value that fits in 16GB with 2 x 128k slots.
+      n-cpu-moe = 24;
+
+      spec-type = "draft-mtp";
+      spec-draft-n-max = 2;
+
+      flash-attn = "on";
+      cache-type-k = "q8_0";
+      cache-type-v = "q8_0";
+      # Total context is split across slots: 2 x 128k, matching the old Ollama
+      # baseline. Only 10 of Qwen4's 40 layers store per-token KV (hybrid
+      # Gated DeltaNet attention), so q8_0 keeps this around 3-5 GiB VRAM.
+      ctx-size = 262144;
+
+      # Single-user box: one agent at a time, occasionally main + subagent.
+      # Two slots share the pool above: 128k tokens each.
+      parallel = 2;
+
+      # Qwen4 sampling defaults (Unsloth).
+      temp = 1.0;
+      top-p = 0.95;
+      top-k = 20;
+      min-p = 0.0;
     };
+  };
+
+  # Pin to the 16GB gfx1030 card: the box also has a small gfx1036 device
+  # where kernels die in the driver. The rest are slab / expert-cache /
+  # heatmap knobs, no-ops in the stock build.
+  systemd.services.llama-cpp.environment = {
+    HIP_VISIBLE_DEVICES = "0";
+    GGML_CUDA_SLAB = "0";
+    MOE_EXPERT_CACHE_MIB = "0";
+    MOE_EXPERT_HEATMAP = "0";
   };
 }

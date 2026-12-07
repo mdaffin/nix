@@ -8,7 +8,6 @@
 let
   cfg = config.ai.agent;
 
-  ollamaUrl = "http://127.0.0.1:11434";
   sandboxHome = config.home.homeDirectory;
 
   agentTools = with pkgs; [
@@ -34,8 +33,6 @@ let
     dprint-plugins.dprint-plugin-markdown
   ];
 
-  # Minimal gitconfig so the real one (with includes, credential helpers,
-  # sshCommand, ...) never enters the sandbox.
   gitConfig = pkgs.writeText "ai-agent-gitconfig" ''
     [user]
       name = nous
@@ -44,32 +41,36 @@ let
       directory = *
   '';
 
+  llamaPkgs = inputs.nixpkgs-llama.legacyPackages."${pkgs.system}";
+  llama-cpp-rocm =
+    let
+      base = llamaPkgs.llama-cpp.override {
+        rocmSupport = true;
+        rocmPackages = llamaPkgs.rocmPackages;
+        rocmGpuTargets = [ "gfx1030" ];
+      };
+    in
+    base.overrideAttrs (old: {
+      doCheck = false;
+    });
+
   opencodeConfig = pkgs.writeText "opencode.json" (
     builtins.toJSON {
       "$schema" = "https://opencode.ai/config.json";
-      model = "ollama/gpt-oss:20b";
-      # model = "ollama/qwen3.8:27b";
-      provider.ollama = {
+      model = "llamacpp/qwen4-35b-a3b";
+      provider.llamacpp = {
         npm = "@ai-sdk/openai-compatible";
-        name = "Ollama (local)";
-        options.baseURL = "${ollamaUrl}/v1";
-        models."qwen3.8:27b" = {
-          name = "qwen3.8:27b";
-          limit.context = 128000;
-          limit.output = 8000;
-        };
-        models."gpt-oss:20b" = {
-          name = "gpt-oss:20b";
-          limit.context = 128000;
+        name = "llama.cpp (local)";
+        options.baseURL = "http://127.0.0.1:11435/v1";
+        models."qwen4-35b-a3b" = {
+          name = "Qwen4-35B-A3B";
+          limit.context = 131072;
           limit.output = 8000;
         };
       };
     }
   );
 
-  # TUI keybindings. ctrl+c stays bound to prompt.clear and
-  # session.interrupt; it is only removed from app.exit so the app no
-  # longer quits on ctrl+c.
   opencodeCliConfig = pkgs.writeText "cli.json" (
     builtins.toJSON {
       session = {
@@ -105,20 +106,6 @@ let
       env = [ ];
       args = [ "--standalone" ]; # private per-instance server, no port collision
     };
-    aider = {
-      package = pkgs.aider-chat;
-      bin = "${pkgs.aider-chat}/bin/aider";
-      binds = [ ];
-      env = [
-        "--setenv"
-        "OLLAMA_API_BASE"
-        ollamaUrl
-      ];
-      args = [
-        "--model"
-        "ollama_chat/${cfg.model}"
-      ];
-    };
   };
 
   agent = agents.${cfg.name};
@@ -127,7 +114,6 @@ let
   # visible; project-specific tools come from the project flake dev shell.
   basePath = lib.makeBinPath ([ agent.package ] ++ agentTools);
 
-  # Fixed bwrap arguments as a nushell list literal (JSON is valid nu syntax).
   bwrapArgs = builtins.toJSON (
     [
       "--unshare-all"
@@ -282,7 +268,6 @@ in
           input = "nix-skills";
           subdir = "skills";
         };
-        # Skills stored alongside this config instead of in a flake input.
         local = {
           input = "local-skills";
           subdir = ".";
@@ -291,14 +276,11 @@ in
 
       skills.enable = [
         "nushell-pro"
-        "defcmd"
-        "markdown"
-        "project-planning"
+        # "defcmd"
+        # "markdown"
+        # "project-planning"
       ];
-      # Enable every skill shipped by the nix-skills repo (nix-language,
-      # nixos-operations, home-manager, ...); new skills are picked up
-      # automatically when the input is updated.
-      skills.enableAll = [ "nix-skills" ];
+      skills.enableAll = [ "nix-skills" "local" ];
 
       targets.opencode.enable = true;
     };
@@ -306,6 +288,7 @@ in
     home.packages = [
       agent.package
       sandbox
+      llama-cpp-rocm
     ];
   };
 }
