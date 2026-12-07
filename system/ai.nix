@@ -8,7 +8,7 @@ let
     let
       base = llamaPkgs.llama-cpp.override {
         rocmSupport = true;
-        rocmPackages = llamaPkgs.rocmPackages;
+        inherit (llamaPkgs) rocmPackages;
         rocmGpuTargets = [ "gfx1030" ];
       };
     in

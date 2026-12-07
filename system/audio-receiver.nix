@@ -1,4 +1,4 @@
-{ ... }:
+_:
 
 {
   # WireWire-Pulse server socket. `unix:native` keeps the local session bus

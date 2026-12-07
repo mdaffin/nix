@@ -81,7 +81,7 @@ let
   # visible; project-specific tools come from the project flake dev shell.
   basePath = lib.makeBinPath ([ pkgs.opencode ] ++ agentTools);
 
-  bwrapArgs = builtins.toJSON ([
+  bwrapArgs = builtins.toJSON [
     "--unshare-all"
     "--share-net"
     "--die-with-parent"
@@ -145,7 +145,7 @@ let
     "--setenv"
     "HOME"
     sandboxHome
-  ]);
+  ];
 
   # Wrap opencode in bubblewrap: fresh namespaces, throwaway home, the
   # project directory as the only writable path. The network namespace is

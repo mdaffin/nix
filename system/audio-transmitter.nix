@@ -1,4 +1,4 @@
-{ ... }:
+_:
 
 {
   # Discover audio over mDNS. Runs in the daemon context and auto-loads a pulse
