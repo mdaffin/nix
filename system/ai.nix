@@ -26,7 +26,15 @@ in
 
       # Multi-part GGUF: the other shards are auto-discovered. Must live in
       # the unit's StateDirectory (/var/lib/llama-cpp); the unit is sandboxed,
-      # so /home is unreachable.
+      # so /home is unreachable. Provisioning (the download runs as the user;
+      # only the copy needs root):
+      #
+      #   llama download -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS --no-mmproj
+      #   sudo cp -L <printed cache paths> /var/lib/llama-cpp/models/UD-IQ4_XS/
+      #
+      # Downloads land in the HF cache (~/.cache/huggingface; $HF_HOME moves
+      # it); snapshot entries are symlinks, so copy with -L. Pass -hff FILE
+      # to pin exact files instead of matching the quant.
       model = "/var/lib/llama-cpp/models/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
 
       # Qwen4's 20.5GB n-gram table: keep in RAM, read from disk on demand.
