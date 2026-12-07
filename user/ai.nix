@@ -6,8 +6,6 @@
   ...
 }:
 let
-  cfg = config.ai.agent;
-
   sandboxHome = config.home.homeDirectory;
 
   agentTools = with pkgs; [
@@ -18,7 +16,6 @@ let
     lesspipe
     file
     tree
-    nix
     nixfmt
     git
     gnugrep
@@ -94,111 +91,90 @@ let
     }
   );
 
-  agents = {
-    opencode = {
-      package = pkgs.opencode;
-      bin = "${pkgs.opencode}/bin/opencode";
-      binds = [
-        "--ro-bind"
-        "${sandboxHome}/.config/opencode"
-        "${sandboxHome}/.config/opencode"
-      ];
-      env = [ ];
-      args = [ "--standalone" ]; # private per-instance server, no port collision
-    };
-  };
-
-  agent = agents.${cfg.name};
-
   # Tools available in the sandbox. Nothing from the host system profile is
   # visible; project-specific tools come from the project flake dev shell.
-  basePath = lib.makeBinPath ([ agent.package ] ++ agentTools);
+  basePath = lib.makeBinPath ([ pkgs.opencode ] ++ agentTools);
 
-  bwrapArgs = builtins.toJSON (
-    [
-      "--unshare-all"
-      "--share-net"
-      "--die-with-parent"
-      "--clearenv"
-      "--dev"
-      "/dev"
-      "--proc"
-      "/proc"
-      "--tmpfs"
-      "/tmp"
-      "--tmpfs"
-      "/run"
-      "--ro-bind"
-      "/nix/store"
-      "/nix/store"
-      "--symlink"
-      "${pkgs.bash}/bin/sh"
-      "/bin/sh"
-      "--symlink"
-      "${pkgs.coreutils}/bin/env"
-      "/usr/bin/env"
-      "--ro-bind-try"
-      "/etc/static"
-      "/etc/static"
-      "--ro-bind-try"
-      "/etc/passwd"
-      "/etc/passwd"
-      "--ro-bind-try"
-      "/etc/group"
-      "/etc/group"
-      "--ro-bind-try"
-      "/etc/resolv.conf"
-      "/etc/resolv.conf"
-      "--ro-bind-try"
-      "/etc/nsswitch.conf"
-      "/etc/nsswitch.conf"
-      "--ro-bind-try"
-      "/etc/hosts"
-      "/etc/hosts"
-      "--ro-bind-try"
-      "/etc/ssl/certs"
-      "/etc/ssl/certs"
-      "--ro-bind-try"
-      "/sys"
-      "/sys"
-      "--tmpfs"
-      sandboxHome
-      "--ro-bind"
-      "${gitConfig}"
-      "${sandboxHome}/.config/git/config"
-      "--ro-bind"
-      "${sandboxHome}/.config/git/ignore"
-      "${sandboxHome}/.config/git/ignore"
-      "--ro-bind"
-      "${sandboxHome}/.config/dprint"
-      "${sandboxHome}/.config/dprint"
-    ]
-    ++ agent.binds
-    ++ [
-      "--setenv"
-      "HOME"
-      sandboxHome
-    ]
-    ++ agent.env
-  );
+  bwrapArgs = builtins.toJSON ([
+    "--unshare-all"
+    "--share-net"
+    "--die-with-parent"
+    "--clearenv"
+    "--dev"
+    "/dev"
+    "--proc"
+    "/proc"
+    "--tmpfs"
+    "/tmp"
+    "--tmpfs"
+    "/run"
+    "--ro-bind"
+    "/nix/store"
+    "/nix/store"
+    "--symlink"
+    "${pkgs.bash}/bin/sh"
+    "/bin/sh"
+    "--symlink"
+    "${pkgs.coreutils}/bin/env"
+    "/usr/bin/env"
+    "--ro-bind-try"
+    "/etc/static"
+    "/etc/static"
+    "--ro-bind-try"
+    "/etc/passwd"
+    "/etc/passwd"
+    "--ro-bind-try"
+    "/etc/group"
+    "/etc/group"
+    "--ro-bind-try"
+    "/etc/resolv.conf"
+    "/etc/resolv.conf"
+    "--ro-bind-try"
+    "/etc/nsswitch.conf"
+    "/etc/nsswitch.conf"
+    "--ro-bind-try"
+    "/etc/hosts"
+    "/etc/hosts"
+    "--ro-bind-try"
+    "/etc/ssl/certs"
+    "/etc/ssl/certs"
+    "--ro-bind-try"
+    "/sys"
+    "/sys"
+    "--tmpfs"
+    sandboxHome
+    # opencode config, including agent-skills' ~/.config/opencode/skills.
+    "--ro-bind"
+    "${sandboxHome}/.config/opencode"
+    "${sandboxHome}/.config/opencode"
+    "--ro-bind"
+    "${gitConfig}"
+    "${sandboxHome}/.config/git/config"
+    "--ro-bind"
+    "${sandboxHome}/.config/git/ignore"
+    "${sandboxHome}/.config/git/ignore"
+    "--ro-bind"
+    "${sandboxHome}/.config/dprint"
+    "${sandboxHome}/.config/dprint"
+    "--setenv"
+    "HOME"
+    sandboxHome
+  ]);
 
-  # Wrap the coding agent in bubblewrap: fresh namespaces, throwaway home, the
-  # project directory as the only writable path.
+  # Wrap opencode in bubblewrap: fresh namespaces, throwaway home, the
+  # project directory as the only writable path. The network namespace is
+  # shared with the host so the agent can reach the llama.cpp server on
+  # 127.0.0.1:11435 (and the internet); closing that gap needs a
+  # unix-socket bridge into a private netns.
   #
-  # The network namespace is shared with the host because ollama listens on
-  # host loopback, so the agent can also reach the internet and the LAN. This
-  # is a known gap; closing it needs a unix-socket bridge into a private netns.
-  #
-  # Usage: <name>-sandbox [PROJECT_DIR] [AGENT_ARGS...]
-  # The first argument is only taken as the project when it is a directory.
-  sandbox = pkgs.writeScriptBin "${cfg.name}-sandbox" ''
+  # Usage: opencode-sandbox [--project DIR] [OPENCODE_ARGS...]
+  sandbox = pkgs.writeScriptBin "opencode-sandbox" ''
     #!${lib.getExe pkgs.nushell}
 
     def --wrapped main [--project: string = ".", ...args: string] {
       let project = $project | path expand
 
       let bwrap_args = ${bwrapArgs}
-      let agent_args = ${builtins.toJSON agent.args}
 
       # Pass terminal settings through; --clearenv drops everything else.
       let passthrough = ["TERM" "COLORTERM" "LANG" "LC_ALL" "TZ"]
@@ -234,24 +210,14 @@ let
         "--setenv" "PATH" $path
         "--bind" $project $project
         "--chdir" $project
-        "${agent.bin}" ...$agent_args ...$args
+        # --standalone: private per-instance server, no port collision.
+        "${lib.getExe pkgs.opencode}" "--standalone" ...$args
       ]
       exec ${pkgs.bubblewrap}/bin/bwrap ...$cmd
     }
   '';
 in
 {
-  options.ai.agent = {
-    name = lib.mkOption {
-      type = lib.types.enum [
-        "opencode"
-        "aider"
-      ];
-      default = "opencode";
-      description = "Which coding agent to install and wrap.";
-    };
-  };
-
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     xdg.configFile."opencode/opencode.json".source = "${opencodeConfig}";
     xdg.configFile."opencode/cli.json".source = "${opencodeCliConfig}";
@@ -274,19 +240,17 @@ in
         };
       };
 
-      skills.enable = [
-        "nushell-pro"
-        # "defcmd"
-        # "markdown"
-        # "project-planning"
+      skills.enable = [ "nushell-pro" ];
+      skills.enableAll = [
+        "nix-skills"
+        "local"
       ];
-      skills.enableAll = [ "nix-skills" "local" ];
 
       targets.opencode.enable = true;
     };
 
     home.packages = [
-      agent.package
+      pkgs.opencode
       sandbox
       llama-cpp-rocm
     ];

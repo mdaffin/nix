@@ -63,12 +63,6 @@ in
   };
 
   # Pin to the 16GB gfx1030 card: the box also has a small gfx1036 device
-  # where kernels die in the driver. The rest are slab / expert-cache /
-  # heatmap knobs, no-ops in the stock build.
-  systemd.services.llama-cpp.environment = {
-    HIP_VISIBLE_DEVICES = "0";
-    GGML_CUDA_SLAB = "0";
-    MOE_EXPERT_CACHE_MIB = "0";
-    MOE_EXPERT_HEATMAP = "0";
-  };
+  # where kernels die in the driver.
+  systemd.services.llama-cpp.environment.HIP_VISIBLE_DEVICES = "0";
 }
