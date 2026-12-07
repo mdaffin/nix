@@ -133,6 +133,10 @@ let
     "--ro-bind"
     "${sandboxHome}/.config/opencode"
     "${sandboxHome}/.config/opencode"
+    # opencode data (sessions, logs); persists across runs.
+    "--bind"
+    "${sandboxHome}/.local/share/opencode"
+    "${sandboxHome}/.local/share/opencode"
     "--ro-bind"
     "${gitConfig}"
     "${sandboxHome}/.config/git/config"
@@ -148,7 +152,9 @@ let
   ];
 
   # Wrap opencode in bubblewrap: fresh namespaces, throwaway home, the
-  # project directory as the only writable path. The network namespace is
+  # project directory as the only writable path. opencode's own data
+  # directory (~/.local/share/opencode) is bound through so sessions
+  # persist; the rest of $HOME stays ephemeral. The network namespace is
   # shared with the host so the agent can reach the llama.cpp server on
   # 127.0.0.1:11435 (and the internet); closing that gap needs a
   # unix-socket bridge into a private netns.
@@ -159,6 +165,9 @@ let
 
     def --wrapped main [--project: string = ".", ...args: string] {
       let project = $project | path expand
+
+      # The data bind below needs its source to exist on the host.
+      mkdir ${sandboxHome}/.local/share/opencode
 
       let bwrap_args = ${bwrapArgs}
 
