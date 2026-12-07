@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
@@ -37,19 +36,6 @@ let
     [safe]
       directory = *
   '';
-
-  llamaPkgs = inputs.nixpkgs-llama.legacyPackages."${pkgs.system}";
-  llama-cpp-rocm =
-    let
-      base = llamaPkgs.llama-cpp.override {
-        rocmSupport = true;
-        rocmPackages = llamaPkgs.rocmPackages;
-        rocmGpuTargets = [ "gfx1030" ];
-      };
-    in
-    base.overrideAttrs (old: {
-      doCheck = false;
-    });
 
   opencodeConfig = pkgs.writeText "opencode.json" (
     builtins.toJSON {
@@ -252,7 +238,6 @@ in
     home.packages = [
       pkgs.opencode
       sandbox
-      llama-cpp-rocm
     ];
   };
 }

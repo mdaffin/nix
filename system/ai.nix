@@ -62,6 +62,9 @@ in
     };
   };
 
+  # llama* CLI tools available in every shell.
+  environment.systemPackages = [ llama-cpp-rocm ];
+
   # Pin to the 16GB gfx1030 card: the box also has a small gfx1036 device
   # where kernels die in the driver.
   systemd.services.llama-cpp.environment.HIP_VISIBLE_DEVICES = "0";
