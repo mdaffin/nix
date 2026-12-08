@@ -48,8 +48,10 @@ let
         settings.baseURL = "http://127.0.0.1:11435/v1";
         models."qwen4-35b-a3b" = {
           name = "Qwen4-35B-A3B";
-          limit.context = 100000;
-          limit.output = 8000;
+          # limit.context must match llama.cpp's per-slot context
+          # (ctx-size / parallel) from system/ai.nix.
+          limit.context = 110000;
+          limit.output = 12000;
           # The llama.cpp chat template only accepts low/high/xhigh, so
           # declare those explicitly; otherwise opencode offers its built-in
           # low/medium/high and "medium" is rejected by the server.

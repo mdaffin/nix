@@ -53,13 +53,14 @@ in
       flash-attn = "on";
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
-      # Total context is split across slots: 2 x 128k, matching the old Ollama
-      # baseline. Only 10 of Qwen4's 40 layers store per-token KV (hybrid
-      # Gated DeltaNet attention), so q8_0 keeps this around 3-5 GiB VRAM.
-      ctx-size = 200000;
+      # Split evenly across slots (see parallel below). Only 10 of Qwen4's 40
+      # layers store per-token KV (hybrid Gated DeltaNet attention), so q8_0
+      # keeps the pool small. Leave VRAM headroom for the desktop: larger
+      # pools caused GUI stuttering during inference.
+      ctx-size = 220000;
 
       # Single-user box: one agent at a time, occasionally main + subagent.
-      # Two slots share the pool above: 128k tokens each.
+      # Two slots share the ctx-size pool above.
       parallel = 2;
 
       # Qwen4 sampling defaults (Unsloth).
