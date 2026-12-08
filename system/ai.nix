@@ -57,7 +57,7 @@ in
       # layers store per-token KV (hybrid Gated DeltaNet attention), so q8_0
       # keeps the pool small. Leave VRAM headroom for the desktop: larger
       # pools caused GUI stuttering during inference.
-      ctx-size = 220000;
+      ctx-size = 240000;
 
       # Single-user box: one agent at a time, occasionally main + subagent.
       # Two slots share the ctx-size pool above.

@@ -50,17 +50,17 @@ let
           name = "Qwen4-35B-A3B";
           # limit.context must match llama.cpp's per-slot context
           # (ctx-size / parallel) from system/ai.nix.
-          limit.context = 110000;
+          limit.context = 120000;
           limit.output = 12000;
-          # The llama.cpp chat template only accepts low/high/xhigh, so
-          # declare those explicitly; otherwise opencode offers its built-in
-          # low/medium/high and "medium" is rejected by the server.
+          # Declare the template's accepted efforts explicitly; opencode's
+          # built-in "medium" is rejected by the server.
           capabilities.reasoning = {
             supported = true;
             effort = [
               "low"
               "high"
               "xhigh"
+              "off"
             ];
           };
         };
