@@ -51,7 +51,7 @@ let
           # limit.context must match llama.cpp's per-slot context
           # (ctx-size / parallel) from system/ai.nix.
           limit.context = 125000;
-          limit.output = 12000;
+          limit.output = 14000;
           # Declare the template's accepted efforts explicitly; opencode's
           # built-in "medium" is rejected by the server.
           capabilities.reasoning = {
