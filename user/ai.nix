@@ -50,7 +50,7 @@ let
           name = "Qwen4-35B-A3B";
           # limit.context must match llama.cpp's per-slot context
           # (ctx-size / parallel) from system/ai.nix.
-          limit.context = 120000;
+          limit.context = 125000;
           limit.output = 12000;
           # Declare the template's accepted efforts explicitly; opencode's
           # built-in "medium" is rejected by the server.
