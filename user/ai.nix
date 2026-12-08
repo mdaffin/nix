@@ -91,6 +91,115 @@ let
     }
   );
 
+  # Agent profiles for the project-planning skill's plan-driver loop
+  # (executing.md). Briefs ship with the skill; profiles pin variant, mode,
+  # and permissions.
+  planningAgents = {
+    milestone-planner = {
+      description = "Expands one milestone's Description and Acceptance into commit-sized Steps written into the milestone file. Planning only: does not implement, fix, or review.";
+      variant = "high";
+      permissions = [
+        {
+          action = "shell";
+          resource = "*";
+          effect = "deny";
+        }
+        {
+          action = "subagent";
+          resource = "*";
+          effect = "deny";
+        }
+      ];
+    };
+    milestone-implementor = {
+      description = "Builds one milestone from the planner's Steps, one commit-sized step at a time: implement, validate, fix, commit, tick off. Does not redesign or review.";
+      variant = "high";
+      permissions = [
+        {
+          action = "subagent";
+          resource = "*";
+          effect = "deny";
+        }
+      ];
+    };
+    milestone-reviewer = {
+      description = "Independently checks a completed milestone against its Acceptance and the working rules without touching code. Returns approved or concrete, actionable issues.";
+      variant = "xhigh";
+      permissions = [
+        {
+          action = "edit";
+          resource = "*";
+          effect = "deny";
+        }
+        {
+          action = "subagent";
+          resource = "*";
+          effect = "deny";
+        }
+      ];
+    };
+    # Orchestrator for the execution loop: spawns the three roles above;
+    # edits are prompt-scoped to plan files only.
+    plan-driver = {
+      description = "Runs an existing ./plan directory milestone-by-milestone: spawns the planner, implementor, and reviewer subagents, advances the Stage column, relays questions to the user. Does not write code.";
+      variant = "high";
+      mode = "primary";
+      brief = "executing";
+      permissions = [
+        {
+          action = "subagent";
+          resource = "*";
+          effect = "deny";
+        }
+        {
+          action = "subagent";
+          resource = "milestone-planner";
+          effect = "allow";
+        }
+        {
+          action = "subagent";
+          resource = "milestone-implementor";
+          effect = "allow";
+        }
+        {
+          action = "subagent";
+          resource = "milestone-reviewer";
+          effect = "allow";
+        }
+      ];
+    };
+  };
+
+  mkPlanningAgent =
+    name: cfg:
+    let
+      mode = cfg.mode or "subagent";
+      brief = builtins.readFile ./ai/skills/project-planning/${cfg.brief or name}.md;
+      lines = [
+        "---"
+        # Quoted: a description may contain ": ", which breaks a plain
+        # YAML scalar.
+        "description: \"${cfg.description}\""
+        "mode: ${mode}"
+        "model: llamacpp/qwen4-35b-a3b#${cfg.variant}"
+        "permissions:"
+      ]
+      ++ lib.flatten (
+        map (rule: [
+          "  - action: ${rule.action}"
+          "    resource: \"${rule.resource}\""
+          "    effect: ${rule.effect}"
+        ]) cfg.permissions
+      )
+      ++ [
+        "---"
+        ""
+      ];
+    in
+    pkgs.writeText "${name}.md" (lib.concatStringsSep "\n" lines + "\n" + brief);
+
+  planningAgentFiles = lib.mapAttrs mkPlanningAgent planningAgents;
+
   # Tools available in the sandbox. Nothing from the host system profile is
   # visible; project-specific tools come from the project flake dev shell.
   basePath = lib.makeBinPath ([ pkgs.opencode ] ++ agentTools);
@@ -190,6 +299,12 @@ in
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     xdg.configFile."opencode/opencode.json".source = "${opencodeConfig}";
     xdg.configFile."opencode/cli.json".source = "${opencodeCliConfig}";
+    xdg.configFile."opencode/agents/milestone-planner.md".source = planningAgentFiles.milestone-planner;
+    xdg.configFile."opencode/agents/milestone-implementor.md".source =
+      planningAgentFiles.milestone-implementor;
+    xdg.configFile."opencode/agents/milestone-reviewer.md".source =
+      planningAgentFiles.milestone-reviewer;
+    xdg.configFile."opencode/agents/plan-driver.md".source = planningAgentFiles.plan-driver;
 
     programs.agent-skills = {
       enable = true;
