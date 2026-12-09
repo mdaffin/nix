@@ -305,6 +305,9 @@ in
     xdg.configFile."opencode/agents/milestone-reviewer.md".source =
       planningAgentFiles.milestone-reviewer;
     xdg.configFile."opencode/agents/plan-driver.md".source = planningAgentFiles.plan-driver;
+    # Worker for simple codebase changes; unlike the planning agents, its brief
+    # lives in its own markdown under ai/agents instead of a skill.
+    xdg.configFile."opencode/agents/worker.md".source = ./ai/agents/worker.md;
 
     programs.agent-skills = {
       enable = true;
