@@ -1,4 +1,9 @@
-{ pkgs, inputs, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 let
   llamaPkgs = inputs.nixpkgs-llama.legacyPackages."${pkgs.system}";
 
@@ -77,4 +82,14 @@ in
   # Pin to the 16GB gfx1030 card: the box also has a small gfx1036 device
   # where kernels die in the driver.
   systemd.services.llama-cpp.environment.HIP_VISIBLE_DEVICES = "0";
+
+  # ROCm 7.2.4 segfaults in hipGraphExecUpdate when VRAM runs out
+  # (ROCm/rocm-systems#10021; fixed upstream, unreleased). This config runs
+  # at the VRAM ceiling, so keep graphs off until the fix ships.
+  systemd.services.llama-cpp.environment.GGML_CUDA_DISABLE_GRAPHS = "1";
+
+  # The module hardcodes 300s; a 5-minute outage kills opencode sessions
+  # terminally (no retry on connection-refused). mkForce: the module's
+  # plain 300 would conflict at eval.
+  systemd.services.llama-cpp.serviceConfig.RestartSec = lib.mkForce 30;
 }
