@@ -47,10 +47,10 @@ in
       load-mode = "mmap";
       lazy-mode = "on";
 
-      # Routed experts of the first 24 layers in RAM; the remaining 16 run on
-      # GPU. 16 OOMs at load alongside the 256k KV pool; 24 is the lowest
-      # value that fits in 16GB with 2 x 128k slots.
-      n-cpu-moe = 24;
+      # Routed experts of the first 27 layers in RAM; the remaining 13 run on
+      # GPU. 16 OOMed at load alongside the old 256k KV pool; every layer
+      # moved here frees ~270MB of VRAM, paying for the 300k pool below.
+      n-cpu-moe = 27;
 
       spec-type = "draft-mtp";
       spec-draft-n-max = 2;
@@ -62,11 +62,11 @@ in
       # layers store per-token KV (hybrid Gated DeltaNet attention), so q8_0
       # keeps the pool small. Leave VRAM headroom for the desktop: larger
       # pools caused GUI stuttering during inference.
-      ctx-size = 250000;
+      ctx-size = 300000;
 
-      # Single-user box: one agent at a time, occasionally main + subagent.
-      # Two slots share the ctx-size pool above.
-      parallel = 2;
+      # Parallel agents are the norm now: main plus several subagents at once.
+      # Three slots share the ctx-size pool above (100k each).
+      parallel = 3;
 
       # Qwen4 sampling defaults (Unsloth).
       temp = 1.0;
