@@ -2,8 +2,8 @@
 
 This part is for **building** a `./plan` directory. During this phase you are in a back-and-forth with
 the user to arrive at an overall design, then break it into ordered, self-contained milestones. You
-do **not** need the execution guidance (see `executing.md`); your only concern is making the plan
-good enough that an agent can run it later without you.
+do **not** need the execution guidance (the **plan-driver** agent handles that); your only concern is
+making the plan good enough that an agent can run it later without you.
 
 ## Why this shape
 
@@ -33,7 +33,7 @@ assumptions is just a list of mid-execution detours. Don't move on until the use
 2. **Stay inside the plan repo.** During the planning phase make **no changes outside the plan
    repo** — no new work, no feature branches, no edits to the main repo's code. Nothing the plan
    describes has been approved yet, so the main repo must stay untouched. And never suggest
-   *starting* implementation work during planning: don't say "start by…", don't pre-stage any of
+   _starting_ implementation work during planning: don't say "start by…", don't pre-stage any of
    the work. When implementation can start, a new context will be created to do it — planning ends
    the moment the plan is ready to hand off.
 3. **Front-load any upfront documents the work needs.** Ask whether there are designs, project
@@ -45,9 +45,9 @@ assumptions is just a list of mid-execution detours. Don't move on until the use
      any subcommands?
    - Almost anything user-facing → work out the user's cases — the curl requests they'd issue, or the
      calls they'd make to the library.
-   Ask the user about these and guide them until an acceptable document exists. There may be no need
-   for this if it is a refactor, port, or similar where the design is already decided — but capture
-   that existing design so it isn't lost.
+     Ask the user about these and guide them until an acceptable document exists. There may be no need
+     for this if it is a refactor, port, or similar where the design is already decided — but capture
+     that existing design so it isn't lost.
 4. **Scope the milestones at a high level.** Decide roughly how many milestones there are, how the
    work groups or splits, and in what order they must run. Confirm the high-level overview with the
    user.
@@ -106,7 +106,7 @@ The README is the entry point. It should contain:
 At **planning time**, a milestone is scoped to three parts — enough for a fresh agent to own it but
 not so much that it pins down details that may change:
 
-1. **Description (a few sentences).** What this milestone implements and *why it sits where it does*
+1. **Description (a few sentences).** What this milestone implements and _why it sits where it does_
    in the sequence — what it enables, what depends on it, why it is the smallest useful slice now.
    Call out which prior milestone it builds on. Flag the single most error-prone part.
 
@@ -120,17 +120,17 @@ not so much that it pins down details that may change:
    start. When one is resolved, note the decision inline ("_Decided: …_") and/or fold it into the
    README's decisions section.
 
-The granular, commit-sized **Steps** are expanded at the start of execution (see `executing.md`)
-rather than at planning — this is the deliberate delay described below. Don't move a milestone's
-open questions off the table prematurely; if a milestone can't start until its questions are
-answered, say so.
+The granular, commit-sized **Steps** are expanded at the start of execution (by the **plan-driver**
+agent) rather than at planning — this is the deliberate delay described below. Don't move a
+milestone's open questions off the table prematurely; if a milestone can't start until its questions
+are answered, say so.
 
 ## The working rules
 
 These are the rules that make the pattern hold. Put them in every plan's README (README item 6):
 
 - **Verify at every step.** Run the formatter, compiler, tests, and builder for each step and fix
-  anything reported *before* you commit.
+  anything reported _before_ you commit.
 - **Commit every step as completed.** Each step is a standalone commit. Tick it in the milestone
   checklist when done. Never group multiple steps into one commit.
 - **Keep milestones self-contained.** Each must compile and be ideally testable on its own; a stuck
@@ -183,9 +183,9 @@ agent when the milestone is done and what to validate, so it can't stay fuzzy.
 
 ## Copying the pattern for a new project
 
-When planning a different project, keep the *structure* and *discipline* — don't drop the milestones
+When planning a different project, keep the _structure_ and _discipline_ — don't drop the milestones
 table, the acceptance gate, the per-commit steps, or the invariants/decisions capture. Adapt the
-*content*: the "Verify at every step" commands to the project's toolchain (Rust → `cargo …`; Node →
+_content_: the "Verify at every step" commands to the project's toolchain (Rust → `cargo …`; Node →
 `pnpm test`/`eslint`; etc.), and the milestone slicing to the project's natural seams. Not every
 project needs a `layout.md` or a separate git repo — include those when they help.
 

@@ -20,6 +20,7 @@ then break it into ordered, self-contained milestones. Load [creating.md](creati
 ## Phase 2 — Executing a plan
 
 Use when you are **running** an existing plan: carrying it out one commit at a time without the user
-in an open design loop. Load [executing.md](executing.md).
+in an open design loop. Hand off to the **plan-driver** agent — it orchestrates the planner,
+implementor, and reviewer subagents through the loop.
 
 The current agent doesn't need both parts at once — just the one for the phase you're in.
