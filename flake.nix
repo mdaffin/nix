@@ -133,6 +133,14 @@
             inputs.nix-index-database.homeModules.nix-index
           ];
         };
+        # Skills and agents; the consumer enables a target such as
+        # programs.agent-skills.targets.claude.enable.
+        agents-skills = {
+          imports = [
+            ./user/ai/agents-skills.nix
+            inputs.agent-skills.homeManagerModules.default
+          ];
+        };
         cli-extras = ./user/cli-extras.nix;
         editor = ./user/editor.nix;
         git = ./user/git.nix;

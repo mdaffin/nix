@@ -187,43 +187,14 @@ let
   '';
 in
 {
+  imports = [ ./ai/agents-skills.nix ];
+
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    # OpenCode agents: each markdown file carries its own frontmatter and prompt.
-    xdg.configFile."opencode/agents/milestone-planner.md".source = ./ai/agents/milestone-planner.md;
-    xdg.configFile."opencode/agents/milestone-implementor.md".source =
-      ./ai/agents/milestone-implementor.md;
-    xdg.configFile."opencode/agents/milestone-reviewer.md".source = ./ai/agents/milestone-reviewer.md;
-    xdg.configFile."opencode/agents/plan-driver.md".source = ./ai/agents/plan-driver.md;
-    xdg.configFile."opencode/agents/worker.md".source = ./ai/agents/worker.md;
     xdg.configFile."opencode/opencode.json".source = "${opencodeConfig}";
     xdg.configFile."opencode/cli.json".source = "${opencodeCliConfig}";
 
-    programs.agent-skills = {
-      enable = true;
-
-      sources = {
-        nushell-pro = {
-          input = "nushell-pro";
-          subdir = ".";
-        };
-        nix-skills = {
-          input = "nix-skills";
-          subdir = "skills";
-        };
-        local = {
-          input = "local-skills";
-          subdir = ".";
-        };
-      };
-
-      skills.enable = [ "nushell-pro" ];
-      skills.enableAll = [
-        "nix-skills"
-        "local"
-      ];
-
-      targets.opencode.enable = true;
-    };
+    # Skills and agents live in ./ai/agents-skills.nix; install them for opencode.
+    programs.agent-skills.targets.opencode.enable = true;
 
     home.packages = [
       pkgs.opencode
