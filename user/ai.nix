@@ -38,6 +38,21 @@ let
       directory = *
   '';
 
+  qwenBudget = label: ctx: {
+    name = "Qwen4-35B-A3B (${label})";
+    limit.context = ctx;
+    limit.output = 12000;
+    capabilities.reasoning = {
+      supported = true;
+      effort = [
+        "low"
+        "high"
+        "xhigh"
+        "off"
+      ];
+    };
+  };
+
   opencodeConfig = pkgs.writeText "opencode.json" (
     builtins.toJSON {
       "$schema" = "https://opencode.ai/config.json";
@@ -46,23 +61,11 @@ let
         name = "llama.cpp (local)";
         package = "aisdk:@ai-sdk/openai-compatible";
         settings.baseURL = "http://127.0.0.1:11435/v1";
-        models."qwen4-35b-a3b" = {
-          name = "Qwen4-35B-A3B";
-          # limit.context must match llama.cpp's per-slot context
-          # (ctx-size / parallel) from system/ai.nix.
-          limit.context = 100000;
-          limit.output = 14000;
-          # Declare the template's accepted efforts explicitly; opencode's
-          # built-in "medium" is rejected by the server.
-          capabilities.reasoning = {
-            supported = true;
-            effort = [
-              "low"
-              "high"
-              "xhigh"
-              "off"
-            ];
-          };
+        models = {
+          "qwen4-35b-a3b" = qwenBudget "100k" 100000;
+          "qwen4-35b-a3b-50k" = qwenBudget "50k" 50000;
+          "qwen4-35b-a3b-150k" = qwenBudget "150k" 150000;
+          "qwen4-35b-a3b-200k" = qwenBudget "200k" 200000;
         };
       };
     }
