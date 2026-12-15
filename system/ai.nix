@@ -54,15 +54,15 @@ in
       flash-attn = "on";
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
-      ctx-size = 200000;
+      ctx-size = 210000;
 
-      parallel = 4;
+      parallel = 3;
       kv-unified = true;
 
       # Save idle slots to the prompt cache and clear their KV when a new task
       # starts (unified KV). Requires cache-ram; without it the slot's context
       # is re-prompted instead of restored. Size is in MiB.
-      cache-ram = 4096;
+      cache-ram = 8192;
       cache-idle-slots = true;
 
       # Qwen4 sampling defaults (Unsloth).
