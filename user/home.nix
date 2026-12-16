@@ -23,6 +23,16 @@
 
   programs = {
     imv.enable = true;
+    ghostty = {
+      enable = true;
+      settings = {
+        window-decoration = "none";
+        focus-follows-mouse = true;
+        font-size = 11;
+        theme = "Lemon Graphite";
+        gtk-wide-tabs = false;
+      };
+    };
 
     git = {
       settings.user.email = "github.palpable@so3.uk";
@@ -66,5 +76,13 @@
     entries = [
       "${pkgs.steam}/share/applications/steam.desktop"
     ];
+  };
+
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "x-scheme-handler/terminal" = "com.mitchellh.ghostty.desktop";
+      "application/x-terminal-emulator" = "com.mitchellh.ghostty.desktop";
+    };
   };
 }
