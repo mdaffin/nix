@@ -74,6 +74,9 @@ in
   # llama* CLI tools available in every shell.
   environment.systemPackages = [ llama-cpp-rocm ];
 
+  # Installed but not autostarted; start on demand with `systemctl start llama-cpp`.
+  systemd.services.llama-cpp.wantedBy = lib.mkForce [ ];
+
   systemd.services.llama-cpp.environment.HIP_VISIBLE_DEVICES = "0";
 
   systemd.services.llama-cpp.environment.GGML_CUDA_DISABLE_GRAPHS = "1";
