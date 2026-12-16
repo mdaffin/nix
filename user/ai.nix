@@ -62,8 +62,9 @@ let
         package = "aisdk:@ai-sdk/openai-compatible";
         settings.baseURL = "http://127.0.0.1:11435/v1";
         models = {
-          "qwen4-35b-a3b" = qwenBudget "100k" 100000;
-          "qwen4-35b-a3b-50k" = qwenBudget "50k" 50000;
+          "qwen4-35b-a3b" = qwenBudget "115k" 115000;
+          "qwen4-35b-a3b-80k" = qwenBudget "80k" 80000;
+          "qwen4-35b-a3b-125k" = qwenBudget "120k" 125000;
           "qwen4-35b-a3b-150k" = qwenBudget "150k" 150000;
           "qwen4-35b-a3b-200k" = qwenBudget "200k" 200000;
         };
