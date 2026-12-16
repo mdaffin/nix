@@ -5,15 +5,13 @@
   ...
 }:
 let
-  llamaPkgs = inputs.nixpkgs-llama.legacyPackages."${pkgs.system}";
-
   # doCheck is a derivation attr (not a formal), so set via overrideAttrs;
   # the tests fail in the Nix sandbox (ggml-org/llama.cpp#32293).
   llama-cpp-rocm =
     let
-      base = llamaPkgs.llama-cpp.override {
+      base = pkgs.llama-cpp.override {
         rocmSupport = true;
-        inherit (llamaPkgs) rocmPackages;
+        inherit (pkgs) rocmPackages;
         rocmGpuTargets = [ "gfx1030" ];
       };
     in
@@ -46,7 +44,7 @@ in
       load-mode = "mmap";
       lazy-mode = "on";
 
-      n-cpu-moe = 22;
+      n-cpu-moe = 23;
 
       spec-type = "draft-mtp";
       spec-draft-n-max = 2;
@@ -54,7 +52,7 @@ in
       flash-attn = "on";
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
-      ctx-size = 210000;
+      ctx-size = 200000;
 
       parallel = 3;
       kv-unified = true;

@@ -141,22 +141,6 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
       }
     },
-    "nixpkgs-llama": {
-      "locked": {
-        "lastModified": 1797097789,
-        "narHash": "sha256-d/Ps4Wro1ID4wf1PvU93u+izQrT8CtWxDlCpns38eWI=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "bbea76d8eca4050a361722410d4e11a950c14e8e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "master",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1796840808,
@@ -199,7 +183,6 @@
         "nix-skills": "nix-skills",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-llama": "nixpkgs-llama",
         "nushell-pro": "nushell-pro",
         "rust-overlay": "rust-overlay",
         "zen-browser": "zen-browser"

@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-llama.url = "github:NixOS/nixpkgs/master";
 
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
