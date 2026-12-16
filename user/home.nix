@@ -88,10 +88,6 @@
     };
   };
 
-  # cosmic-comp ignores the default-terminal mime type for its Terminal
-  # system action and runs a fixed command instead, so point the action
-  # straight at ghostty. It is executed via `/bin/sh -c`, hence the
-  # absolute path rather than a bare `ghostty`.
   wayland.desktopManager.cosmic = {
     enable = true;
     systemActions = {
@@ -105,6 +101,77 @@
           value = lib.getExe pkgs.ghostty;
         }
       ];
+    };
+    shortcuts = [
+      {
+        key = "Super+Return";
+        action = {
+          __type = "enum";
+          variant = "System";
+          value = [
+            {
+              __type = "enum";
+              variant = "Terminal";
+            }
+          ];
+        };
+      }
+      {
+        key = "Super+d";
+        action = {
+          __type = "enum";
+          variant = "System";
+          value = [
+            {
+              __type = "enum";
+              variant = "Launcher";
+            }
+          ];
+        };
+      }
+      {
+        key = "Super+space";
+        action = {
+          __type = "enum";
+          variant = "System";
+          value = [
+            {
+              __type = "enum";
+              variant = "Launcher";
+            }
+          ];
+        };
+      }
+      {
+        key = "Super";
+        action = {
+          __type = "enum";
+          variant = "Disable";
+        };
+      }
+      {
+        key = "Super+slash";
+        action = {
+          __type = "enum";
+          variant = "Disable";
+        };
+      }
+    ];
+    idle = {
+      screen_off_time = {
+        __type = "optional";
+        value = 1800000;
+      };
+      suspend_on_ac_time = {
+        __type = "optional";
+        value = null;
+      };
+    };
+    configFile = {
+      "com.system76.CosmicPanel" = {
+        version = 1;
+        entries.entries = [ "Panel" ];
+      };
     };
   };
 }
