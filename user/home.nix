@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -8,6 +9,7 @@
   imports = [
     ./base.nix
     inputs.nix-index-database.homeModules.nix-index
+    inputs.cosmic-manager.homeManagerModules.default
     ./browser.nix
     ./cli-extras.nix
     ./editor.nix
@@ -83,6 +85,26 @@
     defaultApplications = {
       "x-scheme-handler/terminal" = "com.mitchellh.ghostty.desktop";
       "application/x-terminal-emulator" = "com.mitchellh.ghostty.desktop";
+    };
+  };
+
+  # cosmic-comp ignores the default-terminal mime type for its Terminal
+  # system action and runs a fixed command instead, so point the action
+  # straight at ghostty. It is executed via `/bin/sh -c`, hence the
+  # absolute path rather than a bare `ghostty`.
+  wayland.desktopManager.cosmic = {
+    enable = true;
+    systemActions = {
+      __type = "map";
+      value = [
+        {
+          key = {
+            __type = "enum";
+            variant = "Terminal";
+          };
+          value = lib.getExe pkgs.ghostty;
+        }
+      ];
     };
   };
 }
