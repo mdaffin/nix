@@ -112,8 +112,8 @@ let
   # 127.0.0.1:11435 (and the internet); closing that gap needs a
   # unix-socket bridge into a private netns.
   #
-  # Usage: opencode-sandbox [--project DIR] [OPENCODE_ARGS...]
-  sandbox = pkgs.writeScriptBin "opencode-sandbox" ''
+  # Usage: opencode [--project DIR] [OPENCODE_ARGS...]
+  sandbox = pkgs.writeScriptBin "opencode" ''
     #!${lib.getExe pkgs.nushell}
 
     def --wrapped main [--project: string = ".", ...args: string] {
@@ -202,12 +202,8 @@ in
     xdg.configFile."opencode/opencode.json".source = "${opencodeConfig}";
     xdg.configFile."opencode/cli.json".source = "${opencodeCliConfig}";
 
-    # Skills and agents live in ./ai/agents-skills.nix; install them for opencode.
     programs.agent-skills.targets.opencode.enable = true;
 
-    home.packages = [
-      pkgs.opencode
-      sandbox
-    ];
+    home.packages = [ sandbox ];
   };
 }
