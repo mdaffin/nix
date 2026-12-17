@@ -14,7 +14,6 @@
     let
       forEachSystem = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed;
 
-      # Use the project's own toolchain file when it has one.
       toolchainFile = builtins.head (
         builtins.filter builtins.pathExists [
           ./rust-toolchain.toml

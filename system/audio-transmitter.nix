@@ -1,8 +1,6 @@
 _:
 
 {
-  # Discover audio over mDNS. Runs in the daemon context and auto-loads a pulse
-  # tunnel (sink + source).
   services.pipewire.extraConfig.pipewire."99-zeroconf" = {
     "context.modules" = [
       {
@@ -16,12 +14,9 @@ _:
     ];
   };
 
-  # Make audio play out through remote by default. The tunnel presents itself as
-  # a virtual network sink (PipeWire marks tunnel nodes with node.network =
-  # "true"). WirePlumber selects the default audio sink by the `priority.session`
-  # property, so raising it for the tunnel sink routes playback to niver.
-  # WirePlumber only considers SINK streams for the default audio sink, so
-  # eulfe's mic (the tunnel source) stays on its local input.
+  # Raise priority.session for network sink nodes so playback routes to the
+  # niver tunnel; WirePlumber only considers SINK streams as the default, so
+  # the mic (tunnel source) stays local.
   services.pipewire.wireplumber.extraConfig."99-forward-to-niver" = {
     "stream.rules" = [
       {

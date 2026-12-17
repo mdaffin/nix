@@ -24,7 +24,6 @@
           show_banner: false
         }
 
-        # Open the completion menu on Tab instead of inserting the single match.
         $env.config = ($env.config | update completions.quick false)
 
         # Workaround for the fzf nushell integration being disabled above, this

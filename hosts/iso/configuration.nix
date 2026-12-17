@@ -72,9 +72,8 @@ in
 
   users.users.nixos.shell = pkgs.nushell;
 
-  # The live user gets the core of the home-manager setup: shell, editor, git
-  # and the browser. Left out on purpose: language servers, the extra CLI tools,
-  # direnv and the nix-index database, to keep the image small.
+  # Left out on purpose: language servers, the extra CLI tools, direnv and
+  # the nix-index database, to keep the image small.
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

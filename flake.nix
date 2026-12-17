@@ -115,7 +115,6 @@
           }
         );
 
-      # Build NixOS configurations for all hosts.
       nixosConfigurations = {
         iso = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs; };
@@ -129,8 +128,7 @@
     {
       lib = { inherit forEachSystem rustShell; };
 
-      # Home-manager modules for other flakes to import. `base` needs a
-      # `username` specialArg from the consumer.
+      # `base` needs a `username` specialArg from the consumer.
       homeModules = {
         base = {
           imports = [
@@ -205,11 +203,8 @@
         '';
       });
 
-      # Install-relevant disk info for the installer script, derived from
-      # each host's disko configuration. Partition layout (ESP, root,
-      # encryptedSwap) is shared across all hosts, so the installer only
-      # needs device paths and appends partition numbers. Disk names are
-      # enumerated from `config.disko.devices.disk` automatically.
+      # Disk paths for the installer script; the partition layout is shared
+      # across hosts, so it only appends partition numbers.
       installerInfo =
         let
           mkInstallerInfo =
@@ -227,8 +222,7 @@
           )
         );
 
-      # Exposed in the let block for installerInfo; also needed by
-      # nixos-rebuild/disko/nixos-install to resolve .#<host>.
+      # Also needed by nixos-rebuild/disko/nixos-install to resolve .#<host>.
       inherit nixosConfigurations;
     };
 }

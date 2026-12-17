@@ -1,22 +1,13 @@
 # Daily upgrade from the pushed flake, staged for the next boot.
 #
-# - Never switches or reboots by itself: the disks are encrypted, so a reboot
-#   would stop at the passphrase prompt, and a live switch changes the desktop
-#   under you.
-# - The timer is persistent, so a run missed while the machine was asleep
-#   happens once it wakes.
-# - Runs at the lowest CPU/IO priority. Desktop notifications: one if a run is
-#   still going after a minute, one when a new generation is ready (once), and
-#   one on failure. Runs that change nothing and finish quickly are silent.
-# - `upgrade-pause` stops a running upgrade and prevents new ones until
-#   `upgrade-resume`. Paths already downloaded are kept, so a later run does not
-#   start from scratch (useful on a slow connection).
+# Never switches or reboots by itself: the disks are encrypted, so a reboot
+# would stop at the passphrase prompt, and a live switch changes the desktop
+# under you.
 { config, pkgs, ... }:
 let
   stateDir = "/var/lib/nixos-upgrade";
   pausedFile = "${stateDir}/paused";
 
-  # Best effort: tell every logged in desktop session, ignore failures.
   notify = pkgs.writeShellScript "upgrade-notify" ''
     for bus in /run/user/*/bus; do
       [ -S "$bus" ] || continue
@@ -27,8 +18,6 @@ let
     done
   '';
 
-  # Quick runs are not worth a notification: only say an upgrade is in progress
-  # if it is still running after a minute.
   notifySlow = pkgs.writeShellScript "upgrade-notify-slow" ''
     ${pkgs.coreutils}/bin/sleep 60
     if [ "$(${pkgs.systemd}/bin/systemctl is-active nixos-upgrade.service)" = activating ]; then
@@ -36,8 +25,6 @@ let
     fi
   '';
 
-  # Only announce a new generation once, and not at all if nothing changed or
-  # the run was stopped with upgrade-pause.
   notifyDone = pkgs.writeShellScript "upgrade-notify-done" ''
     [ -e ${pausedFile} ] && exit 0
     if [ "$SERVICE_RESULT" = success ]; then

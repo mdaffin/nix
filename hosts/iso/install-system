@@ -8,9 +8,8 @@
 # Installs a host from the flake given with --flake, so the same script works
 # against a local checkout or a fork. Defaults to the upstream flake.
 
-# Install a NixOS host from a flake.
 def main [
-  --flake: string = "github:mdaffin/nix"  # flake the hosts come from
+  --flake: string = "github:mdaffin/nix"
 ] {
   if (^id -u | str trim) != "0" {
     error make { msg: "This script must be run as root (run with sudo)" }

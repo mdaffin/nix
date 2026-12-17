@@ -100,19 +100,11 @@ let
     }
   );
 
-  # Tools available in the sandbox. Nothing from the host system profile is
-  # visible; project-specific tools come from the project flake dev shell.
   basePath = lib.makeBinPath ([ pkgs.opencode ] ++ agentTools);
 
-  # Wrap opencode in bubblewrap: fresh namespaces, throwaway home, the
-  # project directory as the only writable path. opencode's own data
-  # directory (~/.local/share/opencode) is bound through so sessions
-  # persist; the rest of $HOME stays ephemeral. The network namespace is
-  # shared with the host so the agent can reach the llama.cpp server on
-  # 127.0.0.1:11435 (and the internet); closing that gap needs a
-  # unix-socket bridge into a private netns.
-  #
-  # Usage: opencode [--project DIR] [OPENCODE_ARGS...]
+  # Shared netns so the agent can reach the llama.cpp server on
+  # 127.0.0.1:11435 (and the internet); a private netns would need a
+  # unix-socket bridge.
   sandbox = pkgs.writeScriptBin "opencode" ''
     #!${lib.getExe pkgs.nushell}
 
@@ -142,11 +134,8 @@ let
         "--ro-bind-try" "/etc/hosts" "/etc/hosts"
         "--ro-bind-try" "/etc/ssl/certs" "/etc/ssl/certs"
         "--ro-bind-try" "/sys" "/sys"
-        # Throwaway home; only the binds below exist inside it.
         "--tmpfs" "${sandboxHome}"
-        # opencode config, including skills installed by agent-skills.
         "--ro-bind" "${sandboxHome}/.config/opencode" "${sandboxHome}/.config/opencode"
-        # opencode data (sessions, logs); persists across runs.
         "--bind" "${sandboxHome}/.local/share/opencode" "${sandboxHome}/.local/share/opencode"
         "--ro-bind" "${gitConfig}" "${sandboxHome}/.config/git/config"
         "--ro-bind" "${sandboxHome}/.config/git/ignore" "${sandboxHome}/.config/git/ignore"
@@ -160,9 +149,7 @@ let
         | each {|n| ["--setenv" $n ($env | get $n)]}
         | flatten
 
-      # Realise the project flake dev shell outside the sandbox (the sandbox
-      # has no nix daemon) and hand its environment in. Only store paths are
-      # kept on PATH so host locations never leak in.
+      # Realise the dev shell outside the sandbox: it has no nix daemon.
       let skip = ["HOME" "PATH" "PWD" "OLDPWD" "SHELL" "TMPDIR" "TMP" "TEMP" "TEMPDIR" "NIX_BUILD_TOP" "NIX_STORE" "TERM" "SHLVL" "_"]
       let dev = if ($project | path join "flake.nix" | path exists) {
         try {

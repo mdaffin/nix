@@ -4,8 +4,6 @@
     helix = {
       enable = true;
       defaultEditor = true;
-      # Needed by `editor.shell` below; the language servers are in
-      # language-servers.nix.
       extraPackages = [ pkgs.nushell ];
 
       languages = {

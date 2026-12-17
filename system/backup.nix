@@ -38,14 +38,12 @@ in
   };
 
   systemd.services.restic-backups-documents = {
-    # Skip quietly while the drive is absent instead of failing the timer run.
     unitConfig = {
       ConditionPathExists = device;
       RequiresMountsFor = mountPoint;
     };
   };
 
-  # Plugging the drive in starts a backup.
   services.udev.extraRules = ''
     ACTION=="add|change", SUBSYSTEM=="block", ENV{ID_FS_LABEL}=="hddbackup", TAG+="systemd", ENV{SYSTEMD_WANTS}="restic-backups-documents.service"
   '';

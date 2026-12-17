@@ -10,7 +10,6 @@ let
   subdirs =
     path: lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir path));
 
-  # Every skill we ship, as name -> directory containing its SKILL.md.
   allSkills = {
     nushell-pro = "${inputs.nushell-pro}";
   }
@@ -24,10 +23,6 @@ in
     writes to (synced skills), so Claude gets per-skill links instead'';
 
   config = lib.mkMerge [
-    # Skills are shared by every harness. agent-skills installs them for the
-    # harnesses whose target is enabled, e.g.
-    #   programs.agent-skills.targets.opencode.enable = true;
-    # Hosts that do not use it can set programs.agent-skills.enable = false.
     {
       programs.agent-skills = {
         enable = lib.mkDefault true;

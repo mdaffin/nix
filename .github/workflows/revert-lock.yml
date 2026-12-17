@@ -1,15 +1,8 @@
 name: revert-lock
 
-# Run from the Actions tab (Run workflow) when a flake.lock update breaks
-# something. Puts flake.lock back to how it was before the update and pushes
-# that to main, so hosts upgrade back to the last good lock. Only flake.lock is
-# touched, so other commits made since the update are kept.
-#
-# With no input it reverts the latest update to flake.lock, skipping earlier
-# reverts, so running it twice does nothing the second time. Give a commit to
-# revert an older update instead.
-#
-# The next scheduled update-lock run will update the lock again.
+# Run from the Actions tab when a flake.lock update breaks something: reverts
+# flake.lock to its state before that update and pushes to main. The next
+# scheduled update-lock run updates it again.
 
 on:
   workflow_dispatch:

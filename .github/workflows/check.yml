@@ -18,14 +18,9 @@ jobs:
             trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
       - uses: nix-community/cache-nix-action@v7
         with:
-          # restore and save a cache using this key
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          # if there's no cache hit, restore a cache by this prefix
           restore-prefixes-first-match: nix-${{ runner.os }}-
-          # collect garbage until the Nix store size (in bytes) is at most this
-          # number before trying to save a new cache; 1G = 1073741824
           gc-max-store-size-linux: 1G
-          # purge caches created last accessed more than this duration ago
           purge: true
           purge-prefixes: nix-${{ runner.os }}-
           purge-created: 0
@@ -41,8 +36,6 @@ jobs:
         run: |
           failed=0
           for host in niver eulfe lucal iso; do
-            # Each host's dry-run output (every store path it would build)
-            # goes into its own collapsible log section.
             echo "::group::Evaluate $host"
             nix build --dry-run ".#nixosConfigurations.$host.config.system.build.toplevel" || failed=1
             echo "::endgroup::"

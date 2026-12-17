@@ -1,10 +1,6 @@
 { pkgs, ... }:
 {
-  # dprint formatter, using the markdown plugin. Configured via the
-  # home-manager `programs.dprint` module so dprint.json is written to
-  # $XDG_CONFIG_HOME/dprint/dprint.json. The plugin path here matches the
-  # plugin helix's markdown formatter (see editor.nix) resolves via the
-  # dprint config, keeping both setups in sync.
+  # Helix's markdown formatter uses this same dprint config (see editor.nix).
   programs.dprint = {
     enable = true;
     settings = {

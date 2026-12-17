@@ -1,12 +1,9 @@
 { lib, ... }:
 {
-  # NOTE on network audio (see system/audio.nix): eulfe tunnels its audio to
-  # niver over the LAN. niver's PipeWire-Pulse server listens on tcp:4713 and
-  # accepts any LAN peer (there is no fixed eulfe IP to restrict to). Nothing
-  # here blocks that: networking.firewall is disabled (see below) and this
-  # block only opens the avahi/mDNS UDP 5353 ports eulfe needs to discover
-  # niver. If you ever enable the firewall on niver, you will need to allow
-  # TCP 4713 to reach it.
+  # NOTE on network audio (see system/audio.nix): niver's audio tunnel port
+  # (tcp:4713) accepts any LAN peer because there is no fixed eulfe IP to
+  # restrict to. The firewall is disabled; if you ever enable it, allow
+  # TCP 4713.
   networking.networkmanager.enable = true;
   # Don't block boot waiting for the network. Nothing here mounts network
   # filesystems, so anything that needs the network at boot must retry itself.

@@ -1,8 +1,7 @@
 name: update-lock
 
-# Updates flake.lock weekly and pushes it straight to main, but only if every
-# check passes against the updated lock. If anything fails nothing is pushed
-# and the run fails, so the hosts keep upgrading from the last good lock.
+# Only pushes flake.lock to main if every check passes against the updated
+# lock, so hosts keep upgrading from the last good lock.
 
 on:
   schedule:
@@ -22,14 +21,9 @@ jobs:
             trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
       - uses: nix-community/cache-nix-action@v7
         with:
-          # restore and save a cache using this key
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          # if there's no cache hit, restore a cache by this prefix
           restore-prefixes-first-match: nix-${{ runner.os }}-
-          # collect garbage until the Nix store size (in bytes) is at most this
-          # number before trying to save a new cache; 1G = 1073741824
           gc-max-store-size-linux: 1G
-          # purge caches created last accessed more than this duration ago
           purge: true
           purge-prefixes: nix-${{ runner.os }}-
           purge-created: 0

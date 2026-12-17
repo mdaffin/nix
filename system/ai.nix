@@ -71,7 +71,6 @@ in
     };
   };
 
-  # llama* CLI tools available in every shell.
   environment.systemPackages = [ llama-cpp-rocm ];
 
   # Installed but not autostarted; start on demand with `systemctl start llama-cpp`.

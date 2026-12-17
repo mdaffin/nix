@@ -29,9 +29,6 @@
       enable = true;
       settings = {
         window.decorations = "None";
-        # Escapes must be written "\\u001b" (literal backslash-u): home-manager
-        # placeholders them through pkgs.formats.toml and restores "\u" after,
-        # since the TOML generator would otherwise mangle them.
         keyboard.bindings = [
           {
             key = "Return";

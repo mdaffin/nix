@@ -1,5 +1,3 @@
-# `toolchainFile` is the project's rust-toolchain(.toml); without one the latest
-# stable is used.
 pkgs:
 {
   toolchainFile ? null,
