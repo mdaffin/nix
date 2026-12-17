@@ -201,6 +201,7 @@ in
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     xdg.configFile."opencode/opencode.json".source = "${opencodeConfig}";
     xdg.configFile."opencode/cli.json".source = "${opencodeCliConfig}";
+    xdg.configFile."opencode/AGENTS.md".source = ./ai/AGENTS.md;
 
     programs.agent-skills.targets.opencode.enable = true;
 
