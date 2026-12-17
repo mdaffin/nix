@@ -25,6 +25,31 @@
 
   programs = {
     imv.enable = true;
+    alacritty = {
+      enable = true;
+      settings = {
+        # Escapes must be written "\\u001b" (literal backslash-u): home-manager
+        # placeholders them through pkgs.formats.toml and restores "\u" after,
+        # since the TOML generator would otherwise mangle them.
+        keyboard.bindings = [
+          {
+            key = "Return";
+            mods = "Shift";
+            chars = "\\u001b[13;2u";
+          }
+          {
+            key = "Return";
+            mods = "Control";
+            chars = "\\u001b\\u000d";
+          }
+          {
+            key = "Return";
+            mods = "Control|Shift";
+            chars = "\\u001b[13;6u";
+          }
+        ];
+      };
+    };
     ghostty = {
       enable = true;
       settings = {
@@ -98,7 +123,7 @@
             __type = "enum";
             variant = "Terminal";
           };
-          value = lib.getExe pkgs.ghostty;
+          value = lib.getExe pkgs.alacritty;
         }
       ];
     };
