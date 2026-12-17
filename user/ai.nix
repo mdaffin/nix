@@ -92,7 +92,7 @@ let
         permissions = "prompt";
       };
       keybinds = {
-        app_exit = [
+        "app.exit" = [
           "ctrl+d"
           "<leader>q"
         ];
