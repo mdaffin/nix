@@ -180,11 +180,156 @@
         value = null;
       };
     };
-    configFile = {
-      "com.system76.CosmicPanel" = {
-        version = 1;
-        entries.entries = [ "Panel" ];
+    applets.time.settings.military_time = true;
+    panels = [
+      {
+        name = "Panel";
+        anchor = {
+          __type = "enum";
+          variant = "Top";
+        };
+        anchor_gap = false;
+        # Installed COSMIC uses a plain `autohide` enum (Never), not the
+        # optional-record shape this module models; omit the key.
+        autohide = null;
+        background = {
+          __type = "enum";
+          variant = "ThemeDefault";
+        };
+        margin = 0;
+        output = {
+          __type = "enum";
+          variant = "All";
+        };
+        size = {
+          __type = "enum";
+          variant = "XS";
+        };
+        plugins_wings = {
+          __type = "optional";
+          value = {
+            __type = "tuple";
+            value = [
+              [
+                "com.system76.CosmicAppletWorkspaces"
+              ]
+              [
+                "com.system76.CosmicAppletStatusArea"
+                "com.system76.CosmicAppletTiling"
+                "com.system76.CosmicAppletAudio"
+                "com.system76.CosmicAppletNetwork"
+                "com.system76.CosmicAppletBattery"
+                "com.system76.CosmicAppletNotifications"
+                "com.system76.CosmicAppletBluetooth"
+                "com.system76.CosmicAppletPower"
+              ]
+            ];
+          };
+        };
+      }
+    ];
+    compositor = {
+      autotile = true;
+      autotile_behavior = {
+        __type = "enum";
+        variant = "PerWorkspace";
+      };
+      descale_xwayland = {
+        __type = "enum";
+        variant = "fractional";
+      };
+      focus_follows_cursor = true;
+      edge_snap_threshold = 10;
+      workspaces = {
+        workspace_layout = {
+          __type = "enum";
+          variant = "Horizontal";
+        };
+        workspace_mode = {
+          __type = "enum";
+          variant = "OutputBound";
+        };
+      };
+      xkb_config = {
+        layout = "gb";
+        model = "pc104";
+        options = {
+          __type = "optional";
+          value = "terminate:ctrl_alt_bksp,caps:escape,compose:ralt,lv3:rwin_switch";
+        };
+        repeat_delay = 600;
+        repeat_rate = 25;
+        rules = "";
+        variant = "";
+      };
+      input_default = {
+        acceleration = {
+          __type = "optional";
+          value = {
+            profile = {
+              __type = "optional";
+              value = {
+                __type = "enum";
+                variant = "Flat";
+              };
+            };
+            # cosmic-manager's toRON regex rejects negative floats; raw keeps -0.1.
+            speed = {
+              __type = "raw";
+              value = "-0.1";
+            };
+          };
+        };
       };
     };
+    wallpapers = [
+      {
+        output = "all";
+        source = {
+          __type = "enum";
+          variant = "Color";
+          value = [
+            {
+              __type = "enum";
+              variant = "Single";
+              value = [
+                {
+                  __type = "tuple";
+                  # Nix stringifies floats with 6 significant digits; raw keeps the exact value.
+                  value = [
+                    {
+                      __type = "raw";
+                      value = "0.105882354";
+                    }
+                    {
+                      __type = "raw";
+                      value = "0.105882354";
+                    }
+                    {
+                      __type = "raw";
+                      value = "0.105882354";
+                    }
+                  ];
+                }
+              ];
+            }
+          ];
+        };
+        filter_by_theme = false;
+        filter_method = {
+          __type = "enum";
+          variant = "Lanczos";
+        };
+        rotation_frequency = 900;
+        sampling_method = {
+          __type = "enum";
+          variant = "Alphanumeric";
+        };
+        scaling_mode = {
+          __type = "enum";
+          variant = "Zoom";
+        };
+      }
+    ];
   };
 }
