@@ -39,7 +39,7 @@ let
   '';
 
   qwenBudget = label: ctx: {
-    name = "Qwen4-35B-A3B (${label})";
+    name = "Qwen4 (${label})";
     limit.context = ctx;
     limit.output = 12000;
     capabilities.reasoning = {
@@ -56,17 +56,22 @@ let
   opencodeConfig = pkgs.writeText "opencode.json" (
     builtins.toJSON {
       "$schema" = "https://opencode.ai/config.json";
-      model = "llamacpp/qwen4-35b-a3b";
+      compaction = {
+        auto = true;
+        background = false;
+      };
+      model = "llamacpp/qwen4";
       providers.llamacpp = {
         name = "llama.cpp (local)";
         package = "aisdk:@ai-sdk/openai-compatible";
         settings.baseURL = "http://127.0.0.1:11435/v1";
+        reasoningEffort = "xhigh";
         models = {
-          "qwen4-35b-a3b" = qwenBudget "115k" 115000;
-          "qwen4-35b-a3b-80k" = qwenBudget "80k" 80000;
-          "qwen4-35b-a3b-125k" = qwenBudget "120k" 125000;
-          "qwen4-35b-a3b-150k" = qwenBudget "150k" 150000;
-          "qwen4-35b-a3b-200k" = qwenBudget "200k" 200000;
+          "qwen4" = qwenBudget "115k" 115000;
+          "qwen4-80k" = qwenBudget "80k" 80000;
+          "qwen4-125k" = qwenBudget "120k" 125000;
+          "qwen4-150k" = qwenBudget "150k" 150000;
+          "qwen4-200k" = qwenBudget "200k" 200000;
         };
       };
     }
