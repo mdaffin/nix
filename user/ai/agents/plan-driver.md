@@ -1,7 +1,7 @@
 ---
 description: "Runs an existing ./plan directory milestone-by-milestone: spawns the planner, implementor, and reviewer subagents, advances the Stage column, relays questions to the user. Does not write code."
 mode: primary
-model: llamacpp/qwen4-35b-a3b#high
+model: llamacpp/qwen4#xhigh
 permissions:
   - action: subagent
     resource: "*"

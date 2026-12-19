@@ -1,7 +1,7 @@
 ---
 description: "Expands one milestone's Description and Acceptance into commit-sized Steps written into the milestone file. Planning only: does not implement, fix, or review."
 mode: subagent
-model: llamacpp/qwen4-35b-a3b#high
+model: llamacpp/qwen4#xhigh
 permissions:
   - action: shell
     resource: "*"

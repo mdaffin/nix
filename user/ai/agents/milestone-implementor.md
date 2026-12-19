@@ -1,7 +1,7 @@
 ---
 description: "Builds one milestone from the planner's Steps, one commit-sized step at a time: implement, validate, fix, commit, tick off. Does not redesign or review."
 mode: subagent
-model: llamacpp/qwen4-35b-a3b#high
+model: llamacpp/qwen4#xhigh
 permissions:
   - action: subagent
     resource: "*"

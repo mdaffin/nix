@@ -1,7 +1,7 @@
 ---
 description: "Implements simple, well-scoped changes to a codebase: edits files and runs commands to validate them. Not for large or ambiguous work."
 mode: subagent
-model: llamacpp/qwen4-35b-a3b#low
+model: llamacpp/qwen4#xhigh
 permissions:
   - action: edit
     resource: "*"
