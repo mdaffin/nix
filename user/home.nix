@@ -24,6 +24,13 @@
   };
 
   programs = {
+    # 1.6.0's unit tests can't locate the bin under cargo's new build-dir
+    # layout and all fail, breaking checkPhase. Upstream:
+    # https://github.com/cosmic-ext-orbit/cosmic-ctl/issues/15
+    cosmic-ext-ctl.package = pkgs.cosmic-ext-ctl.overrideAttrs (old: {
+      doCheck = false;
+    });
+
     imv.enable = true;
     alacritty = {
       enable = true;
