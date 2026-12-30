@@ -24,8 +24,6 @@
           show_banner: false
         }
 
-        $env.config = ($env.config | update completions.quick false)
-
         # Workaround for the fzf nushell integration being disabled above, this
         # keeps Ctrl+R/Ctrl+T/Alt+C. It must come after `$env.config` is set
         # or the keybindings it adds would be overwritten.
