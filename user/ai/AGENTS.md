@@ -8,6 +8,7 @@
 - Titles under 80 characters.
 - Bodies: short, explaining why — including non-obvious decisions — not the
   internal details of what changed.
+- Fold fixes to a recent change into the same commit, unless merged upstream.
 
 ## Changes
 
@@ -45,3 +46,4 @@
 
 - Give commands in nushell syntax.
 - Write scripts in nushell.
+- Use long flags where available.
